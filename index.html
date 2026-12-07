@@ -2570,6 +2570,11 @@ const store = {
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
+/* players are remembered per browser TAB, so several tabs (or a shared phone) each count as a separate player */
+const tabStore = {
+  get(k){ try{ return JSON.parse(sessionStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
 const rid = n => { const c="ABCDEFGHJKLMNPQRSTUVWXYZ"; let s=""; for(let i=0;i<n;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; };
 const params = new URLSearchParams(location.search);
 const brokerUrl = idx => params.get("broker") || (BROKERS[idx] || BROKERS[0]).u;
@@ -2770,10 +2775,10 @@ function startHost(S){
 function startPlayer(room, b){
   show($("landing"),false); show($("player"),true);
   const T = NS + room + "/", KEY = "gs-p-" + room;
-  const me = store.get(KEY) || {pid: rid(8).toLowerCase(), name:"", ans:{}};
+  const me = tabStore.get(KEY) || {pid: rid(8).toLowerCase(), name:"", ans:{}};
   let st = null, joined = !!me.name;
   const client = connect(brokerUrl(b), () => { client.subscribe(T+"state", {qos:1}); if(joined) sendMe(); });
-  const sendMe = () => { store.set(KEY, me); pub(client, T+"p/"+me.pid, {name:me.name, ans:me.ans}); };
+  const sendMe = () => { tabStore.set(KEY, me); pub(client, T+"p/"+me.pid, {name:me.name, ans:me.ans}); };
 
   $("nameIn").value = me.name || "";
   $("nameGo").onclick = () => {
@@ -2790,7 +2795,7 @@ function startPlayer(room, b){
 
   if(client) client.on("message", (t, msg) => {
     st = parse(msg);
-    if(st && (st.kicked||[]).includes(me.pid) && joined){ joined=false; me.name=""; me.ans={}; store.set(KEY, me); me.pid = rid(8).toLowerCase(); }
+    if(st && (st.kicked||[]).includes(me.pid) && joined){ joined=false; me.name=""; me.ans={}; tabStore.set(KEY, me); me.pid = rid(8).toLowerCase(); }
     view();
   });
 
