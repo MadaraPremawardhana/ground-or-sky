@@ -1,6 +1,6 @@
 # Sort-o-Tron 3000
 
-A live robotics & AI icebreaker for School of Computing visits. Students join on their phones, answer 7 quick "ground or sky" questions, and the big screen splits them into two equal teams: the **Byte Hounds** (start with the Spot demo) and the **Cloud Gliders** (start with Birdly VR).
+A live robotics & AI icebreaker for School of Computing visits. Students join on their phones, answer 10 fun this-or-that questions, and Sort-o-Tron splits them into two equal teams of people who answered alike: the **Byte Hounds** (start with the Spot demo) and the **Cloud Gliders** (start with Birdly VR).
 
 ## Running it
 1. Open the GitHub Pages link for this repo on the presentation PC and click **Start a new game**.
@@ -10,7 +10,10 @@ A live robotics & AI icebreaker for School of Computing visits. Students join on
 
 Test on the venue Wi-Fi beforehand. If phones can't connect, pick a backup under "Connection server", or have students use mobile data.
 
+## How the teams are made
+Each player's 10 answers are compared with everyone else's. Up to 20 players, Sort-o-Tron tries every possible equal split and keeps the one where team-mates disagree least (beyond 20 it uses a swap-based search). The team that leaned more towards "Spot first" on the last question becomes the Byte Hounds. The reveal also shows each player's "brain-twin" (closest match) and the room's most divisive question.
+
 ## Editing questions
-Edit the `QUESTIONS` list near the top of the last `<script>` in `index.html`. Mark each answer `k:"s"` (ground / Byte Hounds) or `k:"b"` (sky / Cloud Gliders).
+Edit the `QUESTIONS` list near the top of the last `<script>` in `index.html`. Keep the question marked `team:true` (its first option means "Spot first").
 
 Players sync through a public MQTT broker over WebSockets. Only first names are sent, and they're wiped by **End & clear data**.

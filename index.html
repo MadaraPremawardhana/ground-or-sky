@@ -128,10 +128,9 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
 .timer i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
 .fact{font-size:clamp(15px,1.2vw,19px);color:var(--mute);border-left:3px solid var(--line);padding-left:14px}
 /* the spectrum */
-.spec{position:relative;background:linear-gradient(90deg,rgba(255,199,44,.16),rgba(255,255,255,.02) 50%,rgba(76,195,255,.16));border:1px solid var(--line);border-radius:22px;flex:1;min-height:260px;overflow:hidden}
-.spec .ends{position:absolute;inset:0;display:flex;justify-content:space-between;padding:12px 18px;font-weight:700;font-size:clamp(14px,1.3vw,20px);pointer-events:none}
-.spec .mid{position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed var(--line)}
-.dot{position:absolute;left:50%;transform:translate(-50%,-50%);transition:left 1s cubic-bezier(.3,1.3,.5,1),top .6s;white-space:nowrap;background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:3px 12px;font-size:clamp(13px,1.15vw,19px)}
+.spec{position:relative;background:radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.06),transparent 70%),repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.03) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.03) 39px 40px);border:1px solid var(--line);border-radius:22px;flex:1;min-height:260px;overflow:hidden}
+.spec .ends{position:absolute;inset:0 auto auto 0;padding:12px 18px;color:var(--mute);font-weight:500;font-size:clamp(14px,1.3vw,20px);pointer-events:none}
+.dot{position:absolute;left:50%;transform:translate(-50%,-50%);transition:left 1.1s cubic-bezier(.3,1.2,.5,1),top 1.1s cubic-bezier(.3,1.2,.5,1),background .5s;white-space:nowrap;background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:3px 12px;font-size:clamp(13px,1.15vw,19px)}
 .dot.s{background:var(--spot);color:var(--spot-ink)} .dot.b{background:var(--sky);color:var(--sky-ink)}
 .dot.idle{opacity:.45}
 </style>
@@ -142,7 +141,7 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
       <div class="opt" id="optB"><div class="bar"></div><div class="t"><span><span class="ic"></span><span class="lbl"></span></span><span class="n">0</span></div></div>
     </div>
     <div class="meta"><span id="qAnswered"></span><div class="timer"><i id="timerBar"></i></div><span id="qHint">Press <b>Next</b> or the → key</span></div>
-    <div class="spec" id="spec"><div class="mid"></div><div class="ends"><span class="spot">◀ Byte Hounds</span><span class="sky">Cloud Gliders ▶</span></div></div>
+    <div class="spec" id="spec"><div class="ends">Live mind-map: names that answer alike drift together</div></div>
     <div class="fact" id="qFact"></div>
   </div>
 
@@ -156,6 +155,10 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
 .team li{background:rgba(255,255,255,.45);border-radius:14px;padding:12px 16px;font-size:clamp(20px,2.2vw,36px);font-weight:700;cursor:pointer;animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards}
 .team li:hover{background:rgba(255,255,255,.7)}
 .team li small{font-weight:500;opacity:.65;font-size:.6em;margin-left:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:clamp(14px,1.15vw,18px);color:var(--mute)}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.stats b{display:block;color:var(--ink);font-size:1.05em;margin-bottom:2px}
+@media(max-width:900px){.stats{grid-template-columns:1fr}}
 .calc{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,4vw,64px);font-weight:700}
 .calc span{animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.3}}
@@ -167,6 +170,7 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
       <div class="team s"><h2>Byte Hounds 🐕</h2><div class="where">10:15 · Start with the Spot robot demo, then swap to Birdly</div><ol id="tSpot"></ol></div>
       <div class="team b"><h2>Cloud Gliders 🦅</h2><div class="where">10:15 · Start with Birdly VR in the Immersive Lab, then swap to Spot</div><ol id="tBirdly"></ol></div>
     </div>
+    <div class="stats" id="hStats"></div>
     <div class="meta"><span>Click a name to move it to the other team.</span><span><button class="ghost" id="hReshuffle">Re-sort</button> <button class="ghost" id="hClear">End &amp; clear data</button></span></div>
   </div>
 </section>
@@ -217,9 +221,7 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
   <div id="pFinal" class="pbox hide">
     <div class="pteam" id="pTeam"><div>You're one of the</div><h2 id="pTeamName"></h2><div id="pTeamWhere"></div></div>
     <div>
-      <div class="meter"><i id="pMeter"></i></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px" class="mute"><span>Ground</span><span>Sky</span></div>
-      <p style="text-align:center;margin:10px 0 0" id="pProfile"></p>
+      <p style="text-align:center;margin:0;font-size:19px" id="pProfile"></p>
     </div>
   </div>
 </section>
@@ -2539,22 +2541,29 @@ var qrcode = function() {
 {
 /* ---------- Questions: s = Spot/ground answer, b = Birdly/sky answer. Side shown (A/B) is mixed on purpose. ---------- */
 const QUESTIONS = [
-  {q:"Pick your robot sidekick", a:{ic:"🐕",t:"A four-legged robot dog",k:"s"}, b:{ic:"🚁",t:"A drone that follows you around",k:"b"},
-   fact:"Boston Dynamics' Spot can climb stairs and open doors. You'll meet one in about 45 minutes."},
-  {q:"Choose one superpower", a:{ic:"🕊️",t:"Flight",k:"b"}, b:{ic:"💪",t:"Super-strength",k:"s"},
-   fact:"Birdly is a VR flight simulator: you lie on it and flap your arms to fly like a bird."},
-  {q:"Your ideal adventure weekend", a:{ic:"🥾",t:"Hiking a mountain trail",k:"s"}, b:{ic:"🪂",t:"Paragliding over it",k:"b"},
-   fact:"Legged robots use the same balance tricks as hikers: they constantly predict where the ground is."},
-  {q:"A robot's first real job should be…", a:{ic:"📦",t:"Delivering parcels by air",k:"b"}, b:{ic:"🏚️",t:"Search & rescue in rubble",k:"s"},
-   fact:"Rescue robots are sent into collapsed buildings and nuclear sites where it's too dangerous for people."},
-  {q:"Stuck on a tricky bug. You…", a:{ic:"🔍",t:"Dig in line by line",k:"s"}, b:{ic:"🧠",t:"Zoom out and see the big picture",k:"b"},
-   fact:"Good engineers switch between both. Today's robotics challenge will need a bit of each."},
-  {q:"Which would you rather build?", a:{ic:"🥽",t:"A virtual world to explore",k:"b"}, b:{ic:"🔧",t:"A real machine you can touch",k:"s"},
-   fact:"VR and robots meet in 'telepresence': piloting a real robot through a headset."},
-  {q:"Your AI assistant should be…", a:{ic:"🛠️",t:"Practical: just gets it done",k:"s"}, b:{ic:"✨",t:"Creative: wild new ideas",k:"b"},
-   fact:"Every answer you gave fed the Sort-o-Tron. Byte Hound or Cloud Glider? Let's find out!"}
+  {q:"Tabs or spaces?", a:{ic:"⇥",t:"Tabs"}, b:{ic:"␣",t:"Spaces"},
+   fact:"Programmers have argued about this for decades. Python doesn't mind which, as long as you never mix them."},
+  {q:"Cereal first, or milk first?", a:{ic:"🥣",t:"Cereal, then milk"}, b:{ic:"🥛",t:"Milk, then cereal"},
+   fact:"Order of operations matters, in code and in breakfast."},
+  {q:"Your code works perfectly first time. You…", a:{ic:"🚀",t:"Ship it. I'm a genius."}, b:{ic:"😨",t:"Panic. Something is very wrong."},
+   fact:"Testing is how programmers turn that panic into confidence."},
+  {q:"Your NEA game plan:", a:{ic:"📋",t:"Plan every detail, then build"}, b:{ic:"🛠️",t:"Start building, fix as I go"},
+   fact:"These are Waterfall and Agile: two real ways professional software teams work."},
+  {q:"Would you rather fight…", a:{ic:"🐛",t:"One giant bug that crashes everything"}, b:{ic:"🐜",t:"100 tiny bugs that each do something weird"},
+   fact:"Big crashes are easy to spot. Tiny weird bugs are the ones that keep developers up at night."},
+  {q:"Is a hot dog a sandwich?", a:{ic:"🌭",t:"Yes, obviously"}, b:{ic:"🙅",t:"Absolutely not"},
+   fact:"Deciding what counts as what is called classification. It's one of the core problems in AI."},
+  {q:"How do you climb a mountain?", a:{ic:"🔁",t:"Take a step. Repeat until you're at the top."}, b:{ic:"🪆",t:"Take one step, then climb the rest of the mountain."},
+   fact:"Option 1 is iteration, option 2 is recursion. Both reach the summit."},
+  {q:"An AI offers to do all your homework, perfectly. You…", a:{ic:"✅",t:"Accept, obviously"}, b:{ic:"❌",t:"Decline. Where's the fun in that?"},
+   fact:"How AI should help with learning is one of the biggest debates in schools and universities right now."},
+  {q:"Pick one superpower:", a:{ic:"🐾",t:"Talk to animals"}, b:{ic:"🧠",t:"Control computers with your mind"},
+   fact:"Brain-computer interfaces already let some people move a cursor just by thinking."},
+  {q:"Which do you want to try first today?", a:{ic:"🐕",t:"Spot, the robot dog"}, b:{ic:"🦅",t:"Birdly, the flight simulator"}, team:true,
+   fact:"Now Sort-o-Tron compares all your answers and puts people who think alike together."}
 ];
 const TIMER_S = 20;
+const TEAM_Q = QUESTIONS.findIndex(q=>q.team);   // option "a" of this question = Spot
 const BROKERS = [
   {n:"HiveMQ (default)", u:"wss://broker.hivemq.com:8884/mqtt"},
   {n:"EMQX (backup)", u:"wss://broker.emqx.io:8084/mqtt"},
@@ -2593,8 +2602,34 @@ function connect(url, onConnect){
 }
 const pub = (c, topic, obj, retain=true) => c && c.publish(topic, obj===null ? "" : JSON.stringify(obj), {qos:1, retain});
 const parse = buf => { const s = buf.toString(); if(!s) return null; try{ return JSON.parse(s); }catch(e){ return null; } };
-const sideOf = (qi, choice) => { const q = QUESTIONS[qi]; return q ? q[choice].k : null; };
-function scoreOf(p){ let sum=0, m=0; for(const qi in p.ans){ const k = sideOf(+qi, p.ans[qi]); if(k){ sum += k==="b"?1:-1; m++; } } return {sum, m}; }
+/* distance between two players = number of questions they answered differently (0.5 if one skipped) */
+function gap(p, q){ let d=0; for(let i=0;i<QUESTIONS.length;i++){ const a=p.ans[i], b=q.ans[i]; if(a===undefined||b===undefined) d+=.5; else if(a!==b) d+=1; } return d; }
+function agree(p, q){ let same=0; for(let i=0;i<QUESTIONS.length;i++){ const a=p.ans[i]; if(a!==undefined && a===q.ans[i]) same++; } return same; }
+/* Split ids into two equal-as-possible teams so team-mates disagree as little as possible.
+   Up to 20 players: tries every split. More: repeated best-swap local search. Ties broken at random. */
+function bestSplit(ids, P){
+  const n=ids.length; if(n<2) return [ids.slice(), []];
+  const D=ids.map(a=>ids.map(b=>gap(P[a],P[b])));
+  const cost=inA=>{ let c=0; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) if(inA[i]===inA[j]) c+=D[i][j]; return c; };
+  let best=null, bc=Infinity, ties=0;
+  const offer=inA=>{ const c=cost(inA); if(c<bc-1e-9){ bc=c; best=inA.slice(); ties=1; } else if(Math.abs(c-bc)<1e-9 && Math.random()<1/(++ties)) best=inA.slice(); };
+  const sizes=[...new Set([Math.floor(n/2), Math.ceil(n/2)])];
+  if(n<=20){
+    const inA=new Array(n).fill(false); inA[0]=true;
+    const rec=(start,left)=>{ if(left===0){ offer(inA); return; } for(let i=start;i<=n-left;i++){ inA[i]=true; rec(i+1,left-1); inA[i]=false; } };
+    for(const k of sizes) rec(1, k-1);
+  } else {
+    for(let r=0;r<40;r++){
+      const order=[...ids.keys()].sort(()=>Math.random()-.5), inA=new Array(n).fill(false);
+      order.slice(0, sizes[r%sizes.length]).forEach(i=>inA[i]=true);
+      let improved=true, c=cost(inA);
+      while(improved){ improved=false;
+        for(let i=0;i<n;i++) for(let j=0;j<n;j++) if(inA[i] && !inA[j]){ inA[i]=false; inA[j]=true; const c2=cost(inA); if(c2<c-1e-9){ c=c2; improved=true; } else { inA[i]=true; inA[j]=false; } } }
+      offer(inA);
+    }
+  }
+  return [ids.filter((_,i)=>best[i]), ids.filter((_,i)=>!best[i])];
+}
 
 /* ---------- landing ---------- */
 $("brokerSel").innerHTML = BROKERS.map((b,i)=>`<option value="${i}">${b.n}</option>`).join("");
@@ -2612,7 +2647,7 @@ function startHost(S){
   const T = NS + S.room + "/";
   let client, timerStart = 0, raf = 0;
   const save = () => store.set("gs-host", S);
-  const pushState = () => { save(); pub(client, T+"state", {phase:S.phase, qi:S.qi, n:QUESTIONS.length, teams:S.teams, kicked:S.kicked||[], q: S.qi>=0 && S.qi<QUESTIONS.length ? qPayload(S.qi) : null}); };
+  const pushState = () => { save(); pub(client, T+"state", {phase:S.phase, qi:S.qi, n:QUESTIONS.length, teams:S.teams, twins:S.phase==="final"?S.twins:null, kicked:S.kicked||[], q: S.qi>=0 && S.qi<QUESTIONS.length ? qPayload(S.qi) : null}); };
   const qPayload = i => ({q:QUESTIONS[i].q, a:{ic:QUESTIONS[i].a.ic,t:QUESTIONS[i].a.t}, b:{ic:QUESTIONS[i].b.ic,t:QUESTIONS[i].b.t}});
 
   client = connect(brokerUrl(S.b), () => { client.subscribe(T+"p/+", {qos:1}); pushState(); });
@@ -2673,38 +2708,86 @@ function startHost(S){
     $("qAnswered").textContent = `${na+nb} of ${L.length} answered`;
     drawSpectrum(L);
   }
-  function drawSpectrum(L, forceTeams){
-    const spec = $("spec"), H = spec.clientHeight, lanes = Math.max(1, L.length);
-    const seen = new Set();
-    L.forEach(([pid,p], i) => {
-      let el = spec.querySelector(`[data-p="${pid}"]`);
+  const pos = {};   // pid -> [x, y]; y in 0..1, x in 0..aspect
+  function drawSpectrum(L, teams){
+    const spec = $("spec"), W = spec.clientWidth, H = spec.clientHeight;
+    if(!W || !H) return;
+    const ar = W/H, Q = QUESTIONS.length, ids = L.map(([pid])=>pid), n = ids.length;
+    ids.forEach((pid,i) => { if(!pos[pid]){ const a=i*2.4, r=.08+.035*Math.sqrt(i); pos[pid]=[ar/2+Math.cos(a)*r*2, .55+Math.sin(a)*r]; } });
+    const inSpot = pid => teams && teams.spot.includes(pid);
+    const pairs = [];
+    for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){
+      let t = .22 + 1.25*gap(players[ids[i]], players[ids[j]])/Q;
+      if(teams) t = inSpot(ids[i])===inSpot(ids[j]) ? Math.max(.2, t*.6) : Math.max(t, ar*.6);
+      pairs.push([pos[ids[i]], pos[ids[j]], t]);
+    }
+    const mx = 70/H, top = 50/H, bot = 1-22/H;
+    for(let it=0; it<300; it++){
+      const lr = .25*(1-it/300) + .02;
+      for(const [a,b,t] of pairs){
+        const dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1e-3, k=lr*(d-t)/d/2;
+        a[0]+=dx*k; a[1]+=dy*k; b[0]-=dx*k; b[1]-=dy*k;
+      }
+      let cx=0, cy=0; ids.forEach(id=>{ cx+=pos[id][0]; cy+=pos[id][1]; });
+      cx = ar/2 - cx/Math.max(1,n); cy = (top+bot)/2 - cy/Math.max(1,n);
+      ids.forEach(id=>{ const p=pos[id]; p[0]=Math.min(ar-mx, Math.max(mx, p[0]+cx)); p[1]=Math.min(bot, Math.max(top, p[1]+cy)); });
+    }
+    // label collision pass: nudge apart any name tags whose boxes overlap
+    const els = {};
+    L.forEach(([pid,p]) => { let el = spec.querySelector(`[data-p="${pid}"]`);
       if(!el){ el = document.createElement("div"); el.className="dot"; el.dataset.p=pid; el.textContent=p.name; spec.appendChild(el); }
+      els[pid] = el; });
+    const box = {}; ids.forEach(id => box[id] = [(els[id].offsetWidth+10)/H, (els[id].offsetHeight+6)/H]);
+    for(let it=0; it<60; it++){ let moved=false;
+      for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){
+        const a=pos[ids[i]], b=pos[ids[j]], ox=(box[ids[i]][0]+box[ids[j]][0])/2-Math.abs(a[0]-b[0]), oy=(box[ids[i]][1]+box[ids[j]][1])/2-Math.abs(a[1]-b[1]);
+        if(ox>0 && oy>0){ moved=true;
+          if(oy*2 < ox){ const d=(a[1]<=b[1]?-1:1)*oy/2; a[1]+=d; b[1]-=d; } else { const d=(a[0]<=b[0]?-1:1)*ox/2; a[0]+=d; b[0]-=d; } }
+      }
+      ids.forEach(id=>{ const p=pos[id]; p[0]=Math.min(ar-mx, Math.max(mx, p[0])); p[1]=Math.min(bot, Math.max(top, p[1])); });
+      if(!moved) break;
+    }
+    const seen = new Set();
+    L.forEach(([pid,p]) => {
+      const el = els[pid];
       seen.add(pid);
-      const {sum,m} = scoreOf(p);
-      let x = 50 + 42 * (sum / QUESTIONS.length);
-      if(forceTeams) x = forceTeams.spot.includes(pid) ? 9 : 91;
-      const laneH = (H-56)/lanes;
-      if(!forceTeams) x += (i%2 ? 2.2 : -2.2);           // stagger neighbours so labels never touch
-      el.style.left = x + "%";
-      el.style.top = (44 + laneH*(i+.5)) + "px";
-      el.style.fontSize = Math.max(12, Math.min(19, laneH*0.62)) + "px";
-      el.style.padding = (laneH < 30 ? "1px 10px" : "3px 12px");
-      el.classList.toggle("s", x<48); el.classList.toggle("b", x>52);
-      el.classList.toggle("idle", !forceTeams && S.qi>=0 && p.ans[S.qi]===undefined);
+      el.style.left = (pos[pid][0]/ar*100) + "%";
+      el.style.top = (pos[pid][1]*100) + "%";
+      el.classList.toggle("s", !!teams && inSpot(pid)); el.classList.toggle("b", !!teams && !inSpot(pid));
+      el.classList.toggle("idle", !teams && S.qi>=0 && p.ans[S.qi]===undefined);
     });
     spec.querySelectorAll(".dot").forEach(d => { if(!seen.has(d.dataset.p)) d.remove(); });
   }
 
   function makeTeams(){
-    const L = list().map(([pid,p]) => ({pid, s: scoreOf(p).sum + Math.random()*0.5}));
-    L.sort((a,b)=>a.s-b.s);
-    const half = Math.ceil(L.length/2);
-    return {spot: L.slice(0,half).map(x=>x.pid), birdly: L.slice(half).map(x=>x.pid)};
+    const ids = list().map(([pid])=>pid);
+    const [A, B] = bestSplit(ids, players);
+    // the group that leans more towards "Spot first" on the last question becomes the Byte Hounds
+    const spotShare = g => g.length ? g.filter(k=>players[k].ans[TEAM_Q]==="a").length / g.length : 0;
+    const teams = spotShare(A) >= spotShare(B) ? {spot:A, birdly:B} : {spot:B, birdly:A};
+    S.twins = {};
+    for(const a of ids){ let best=null, bs=-1; for(const b of ids) if(b!==a){ const s=agree(players[a],players[b]); if(s>bs || (s===bs && Math.random()<.5)){ bs=s; best=b; } }
+      if(best) S.twins[a] = [players[best].name, bs]; }
+    return teams;
+  }
+  function statsHTML(){
+    const ids = list().map(([pid])=>pid);
+    let pair=null, ps=-1;
+    for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ const s=agree(players[ids[i]],players[ids[j]]); if(s>ps){ ps=s; pair=[ids[i],ids[j]]; } }
+    let split=null, gapQ=Infinity;
+    QUESTIONS.forEach((q,i)=>{ if(q.team) return; let na=0, nb=0; ids.forEach(k=>{ const c=players[k].ans[i]; if(c==="a") na++; else if(c==="b") nb++; });
+      if(na+nb && Math.abs(na-nb)<gapQ){ gapQ=Math.abs(na-nb); split=[q,na,nb]; } });
+    let h = "";
+    if(pair) h += `<div><b>Brain-twins</b>${esc(players[pair[0]].name)} &amp; ${esc(players[pair[1]].name)} agreed on ${ps} of ${QUESTIONS.length}</div>`;
+    if(split) h += `<div><b>Most divisive</b>“${esc(split[0].q)}” split the room ${split[1]}–${split[2]}</div>`;
+    h += `<div><b>How it sorted you</b>Sort-o-Tron tried every possible split and kept the one where team-mates agree most. The team that leaned towards Spot became the Byte Hounds.</div>`;
+    return h;
   }
   function renderFinal(){
     const nm = pid => players[pid] ? players[pid].name : null;
-    const li = (pid,i) => { const n = nm(pid); if(!n) return ""; const {sum} = scoreOf(players[pid]); const pct = Math.round(50 + 50*sum/QUESTIONS.length);
-      return `<li data-k="${pid}" style="animation-delay:${i*90}ms">${esc(n)}<small>${pct}% sky</small></li>`; };
+    const li = (pid,i) => { const n = nm(pid); if(!n) return "";
+      return `<li data-k="${pid}" style="animation-delay:${i*90}ms">${esc(n)}</li>`; };
+    $("hStats").innerHTML = statsHTML();
     $("tSpot").innerHTML = S.teams.spot.map(li).join("");
     $("tBirdly").innerHTML = S.teams.birdly.map(li).join("");
     // anyone who joined after the split goes to the smaller team
@@ -2737,8 +2820,10 @@ function startHost(S){
 
   function enter(){
     cancelAnimationFrame(raf);
-    show($("hLobby"), S.phase==="lobby"); show($("hQ"), S.phase==="q"); show($("hCalc"), S.phase==="calc"); show($("hFinal"), S.phase==="final");
+    show($("hLobby"), S.phase==="lobby"); show($("hQ"), S.phase==="q"); show($("hCalc"), false); show($("hFinal"), S.phase==="final");
     show($("hBack"), S.phase==="q");
+    document.querySelector("#hQ .opts").classList.toggle("hide", S.phase==="calc");
+    document.querySelector("#hQ .meta").classList.toggle("hide", S.phase==="calc");
     const nb = $("hNext");
     show(nb, S.phase!=="final" && S.phase!=="calc"); nb.disabled = false;
     $("hProg").textContent = S.phase==="q" ? `Question ${S.qi+1} / ${QUESTIONS.length}` : "";
@@ -2753,8 +2838,9 @@ function startHost(S){
     if(S.phase==="calc"){
       // slide dots to their sides on the spectrum first, then show lists
       show($("hQ"), true); $("qText").textContent = "Sort-o-Tron 3000 is sorting you…";
+      $("qFact").textContent = "Comparing every answer and testing every possible split…";
       drawSpectrum(list(), S.teams);
-      setTimeout(()=>{ S.phase="final"; pushState(); enter(); }, 3200);
+      setTimeout(()=>{ S.phase="final"; pushState(); enter(); }, 4200);
     }
     render();
   }
@@ -2822,9 +2908,8 @@ function startPlayer(room, b){
       $("pTeam").className = "pteam " + (spot ? "s" : "b");
       $("pTeamName").textContent = spot ? "Byte Hounds 🐕" : "Cloud Gliders 🦅";
       $("pTeamWhere").textContent = spot ? "At 10:15 you start with the Spot robot demo, then swap to Birdly." : "At 10:15 you start flying Birdly in the Immersive Lab, then swap to Spot.";
-      const {sum} = scoreOf(me), pct = Math.round(50 + 50*sum/QUESTIONS.length);
-      $("pMeter").style.left = pct + "%";
-      $("pProfile").textContent = !spot ? `You're ${pct}% Sky Dreamer: big-picture, creative, head in the clouds.` : `You're ${100-pct}% Ground Explorer: hands-on, practical, built for the real world.`;
+      const tw = st.twins && st.twins[me.pid];
+      $("pProfile").textContent = tw ? `Your brain-twin is ${tw[0]}: you agreed on ${tw[1]} of ${st.n} questions. Go and say hi!` : "";
     }
   }
   view();
