@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ground or Sky? · Icebreaker</title>
+<title>Sort-o-Tron 3000 · Icebreaker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* Ground or Sky? — live icebreaker that splits a class into Team Spot / Team Birdly.
+/* Sort-o-Tron 3000 — live icebreaker that splits a class into the Byte Hounds (Spot) / Cloud Gliders (Birdly).
    Big screen = host. Phones = players. Sync over a public MQTT broker (WebSocket). */
 :root{
   --bg:#101214; --panel:#1a1d21; --line:#2c3138; --ink:#f3f4f2; --mute:#9aa3ad;
@@ -48,7 +48,7 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
 @media(max-width:640px){.cards{grid-template-columns:1fr}}
 </style>
 <section id="landing" class="screen">
-  <div class="logo"><span class="spot">Ground</span> <span class="or">or</span> <span class="sky">Sky?</span></div>
+  <div class="logo"><span class="spot">Sort-o-</span><span class="sky">Tron</span> <span class="mute" style="font-weight:400">3000</span></div>
   <div class="mute">A live robotics &amp; AI icebreaker · School of Computing</div>
   <div class="cards">
     <div class="card">
@@ -92,7 +92,7 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
 </style>
 <section id="host" class="screen hide">
   <div class="htop">
-    <div class="logo"><span class="spot">Ground</span> <span class="mute" style="font-weight:400">or</span> <span class="sky">Sky?</span></div>
+    <div class="logo"><span class="spot">Sort-o-</span><span class="sky">Tron</span> <span class="mute" style="font-weight:400">3000</span></div>
     <div class="btns">
       <span id="hProg" class="mute" style="align-self:center;font-size:18px"></span>
       <button id="hBack" class="ghost hide">Back</button>
@@ -142,7 +142,7 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
       <div class="opt" id="optB"><div class="bar"></div><div class="t"><span><span class="ic"></span><span class="lbl"></span></span><span class="n">0</span></div></div>
     </div>
     <div class="meta"><span id="qAnswered"></span><div class="timer"><i id="timerBar"></i></div><span id="qHint">Press <b>Next</b> or the → key</span></div>
-    <div class="spec" id="spec"><div class="mid"></div><div class="ends"><span class="spot">◀ Ground · Team Spot</span><span class="sky">Team Birdly · Sky ▶</span></div></div>
+    <div class="spec" id="spec"><div class="mid"></div><div class="ends"><span class="spot">◀ Byte Hounds</span><span class="sky">Cloud Gliders ▶</span></div></div>
     <div class="fact" id="qFact"></div>
   </div>
 
@@ -161,11 +161,11 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
 @keyframes blink{50%{opacity:.3}}
 @media(max-width:700px){.final{grid-template-columns:1fr}}
 </style>
-  <div id="hCalc" class="calc hide"><span>Calibrating sensors… sorting teams…</span></div>
+  <div id="hCalc" class="calc hide"><span>Sort-o-Tron is computing…</span></div>
   <div id="hFinal" class="hide" style="flex:1;display:flex;flex-direction:column;gap:14px">
     <div class="final">
-      <div class="team s"><h2>Team Spot</h2><div class="where">10:15 · Start with the Spot robot demo, then swap to Birdly</div><ol id="tSpot"></ol></div>
-      <div class="team b"><h2>Team Birdly</h2><div class="where">10:15 · Start with Birdly VR in the Immersive Lab, then swap to Spot</div><ol id="tBirdly"></ol></div>
+      <div class="team s"><h2>Byte Hounds 🐕</h2><div class="where">10:15 · Start with the Spot robot demo, then swap to Birdly</div><ol id="tSpot"></ol></div>
+      <div class="team b"><h2>Cloud Gliders 🦅</h2><div class="where">10:15 · Start with Birdly VR in the Immersive Lab, then swap to Spot</div><ol id="tBirdly"></ol></div>
     </div>
     <div class="meta"><span>Click a name to move it to the other team.</span><span><button class="ghost" id="hReshuffle">Re-sort</button> <button class="ghost" id="hClear">End &amp; clear data</button></span></div>
   </div>
@@ -192,7 +192,7 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
 .meter i{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);transform:translate(-50%,-50%)}
 </style>
 <section id="player" class="screen hide">
-  <div class="logo"><span class="spot">Ground</span> <span class="mute" style="font-weight:400">or</span> <span class="sky">Sky?</span></div>
+  <div class="logo"><span class="spot">Sort-o-</span><span class="sky">Tron</span> <span class="mute" style="font-weight:400">3000</span></div>
 
   <div id="pName" class="pbox">
     <p class="pbig">What's your first name?</p>
@@ -215,7 +215,7 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
   </div>
 
   <div id="pFinal" class="pbox hide">
-    <div class="pteam" id="pTeam"><div>You're on</div><h2 id="pTeamName"></h2><div id="pTeamWhere"></div></div>
+    <div class="pteam" id="pTeam"><div>You're one of the</div><h2 id="pTeamName"></h2><div id="pTeamWhere"></div></div>
     <div>
       <div class="meter"><i id="pMeter"></i></div>
       <div style="display:flex;justify-content:space-between;font-size:13px" class="mute"><span>Ground</span><span>Sky</span></div>
@@ -2552,7 +2552,7 @@ const QUESTIONS = [
   {q:"Which would you rather build?", a:{ic:"🥽",t:"A virtual world to explore",k:"b"}, b:{ic:"🔧",t:"A real machine you can touch",k:"s"},
    fact:"VR and robots meet in 'telepresence': piloting a real robot through a headset."},
   {q:"Your AI assistant should be…", a:{ic:"🛠️",t:"Practical: just gets it done",k:"s"}, b:{ic:"✨",t:"Creative: wild new ideas",k:"b"},
-   fact:"Every answer you gave nudged you towards Ground or Sky. Let's see where you landed!"}
+   fact:"Every answer you gave fed the Sort-o-Tron. Byte Hound or Cloud Glider? Let's find out!"}
 ];
 const TIMER_S = 20;
 const BROKERS = [
@@ -2752,7 +2752,7 @@ function startHost(S){
     }
     if(S.phase==="calc"){
       // slide dots to their sides on the spectrum first, then show lists
-      show($("hQ"), true); $("qText").textContent = "Sorting you into teams…";
+      show($("hQ"), true); $("qText").textContent = "Sort-o-Tron 3000 is sorting you…";
       drawSpectrum(list(), S.teams);
       setTimeout(()=>{ S.phase="final"; pushState(); enter(); }, 3200);
     }
@@ -2820,7 +2820,7 @@ function startPlayer(room, b){
       const spot = st.teams.spot.includes(me.pid), inB = st.teams.birdly.includes(me.pid);
       if(!spot && !inB){ show($("pFinal"),false); show($("pWait"),true); $("pWaitT").textContent="Teams are on the big screen"; $("pWaitS").textContent="Ask a helper which team to join."; return; }
       $("pTeam").className = "pteam " + (spot ? "s" : "b");
-      $("pTeamName").textContent = spot ? "Team Spot 🐕" : "Team Birdly 🦅";
+      $("pTeamName").textContent = spot ? "Byte Hounds 🐕" : "Cloud Gliders 🦅";
       $("pTeamWhere").textContent = spot ? "At 10:15 you start with the Spot robot demo, then swap to Birdly." : "At 10:15 you start flying Birdly in the Immersive Lab, then swap to Spot.";
       const {sum} = scoreOf(me), pct = Math.round(50 + 50*sum/QUESTIONS.length);
       $("pMeter").style.left = pct + "%";

@@ -1,6 +1,6 @@
-# Ground or Sky?
+# Sort-o-Tron 3000
 
-A live robotics & AI icebreaker for School of Computing visits. Students join on their phones, answer 7 quick "ground or sky" questions, and the big screen splits them into two equal teams: **Team Spot** and **Team Birdly**.
+A live robotics & AI icebreaker for School of Computing visits. Students join on their phones, answer 7 quick "ground or sky" questions, and the big screen splits them into two equal teams: the **Byte Hounds** (start with the Spot demo) and the **Cloud Gliders** (start with Birdly VR).
 
 ## Running it
 1. Open the GitHub Pages link for this repo on the presentation PC and click **Start a new game**.
@@ -11,6 +11,6 @@ A live robotics & AI icebreaker for School of Computing visits. Students join on
 Test on the venue Wi-Fi beforehand. If phones can't connect, pick a backup under "Connection server", or have students use mobile data.
 
 ## Editing questions
-Edit the `QUESTIONS` list near the top of the last `<script>` in `index.html`. Mark each answer `k:"s"` (ground / Team Spot) or `k:"b"` (sky / Team Birdly).
+Edit the `QUESTIONS` list near the top of the last `<script>` in `index.html`. Mark each answer `k:"s"` (ground / Byte Hounds) or `k:"b"` (sky / Cloud Gliders).
 
 Players sync through a public MQTT broker over WebSockets. Only first names are sent, and they're wiped by **End & clear data**.
