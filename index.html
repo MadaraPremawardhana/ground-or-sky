@@ -2547,19 +2547,19 @@ const QUESTIONS = [
    fact:"Order of operations matters, in code and in breakfast."},
   {q:"Your code works perfectly first time. You…", a:{ic:"🚀",t:"Ship it. I'm a genius."}, b:{ic:"😨",t:"Panic. Something is very wrong."},
    fact:"Testing is how programmers turn that panic into confidence."},
-  {q:"Your NEA game plan:", a:{ic:"📋",t:"Plan every detail, then build"}, b:{ic:"🛠️",t:"Start building, fix as I go"},
-   fact:"These are Waterfall and Agile: two real ways professional software teams work."},
+  {q:"Which would you rather have forever?", a:{ic:"💾",t:"Unlimited storage"}, b:{ic:"⚡",t:"Unlimited internet speed"},
+   fact:"Storage versus bandwidth is a trade-off every app designer juggles."},
   {q:"Would you rather fight…", a:{ic:"🐛",t:"One giant bug that crashes everything"}, b:{ic:"🐜",t:"100 tiny bugs that each do something weird"},
    fact:"Big crashes are easy to spot. Tiny weird bugs are the ones that keep developers up at night."},
-  {q:"Is a hot dog a sandwich?", a:{ic:"🌭",t:"Yes, obviously"}, b:{ic:"🙅",t:"Absolutely not"},
-   fact:"Deciding what counts as what is called classification. It's one of the core problems in AI."},
-  {q:"How do you climb a mountain?", a:{ic:"🔁",t:"Take a step. Repeat until you're at the top."}, b:{ic:"🪆",t:"Take one step, then climb the rest of the mountain."},
-   fact:"Option 1 is iteration, option 2 is recursion. Both reach the summit."},
-  {q:"An AI offers to do all your homework, perfectly. You…", a:{ic:"✅",t:"Accept, obviously"}, b:{ic:"❌",t:"Decline. Where's the fun in that?"},
-   fact:"How AI should help with learning is one of the biggest debates in schools and universities right now."},
+  {q:"For a week, you can only text in…", a:{ic:"😂",t:"Emojis only"}, b:{ic:"0️⃣",t:"Binary only"},
+   fact:"Every emoji is really a number. 😂 is stored as 128514."},
+  {q:"Your new password is…", a:{ic:"🔐",t:"A long random string you'll never remember"}, b:{ic:"🐶",t:"Your pet's name + 123"},
+   fact:"Four random words strung together are far harder to crack than Rex123, and easier to remember."},
+  {q:"If your life were a video game, you'd play…", a:{ic:"🗺️",t:"Story mode: follow the quests"}, b:{ic:"🧱",t:"Sandbox mode: build whatever I want"},
+   fact:"Many sandbox worlds are built by algorithms, not by hand. It's called procedural generation."},
   {q:"Pick one superpower:", a:{ic:"🐾",t:"Talk to animals"}, b:{ic:"🧠",t:"Control computers with your mind"},
    fact:"Brain-computer interfaces already let some people move a cursor just by thinking."},
-  {q:"Which do you want to try first today?", a:{ic:"🐕",t:"Spot, the robot dog"}, b:{ic:"🦅",t:"Birdly, the flight simulator"}, team:true,
+  {q:"Pick your ride to school:", a:{ic:"🐕",t:"A robot dog that carries your bag"}, b:{ic:"🦅",t:"Strap on wings and fly"}, team:true,
    fact:"Now Sort-o-Tron compares all your answers and puts people who think alike together."}
 ];
 const TIMER_S = 20;
@@ -2780,7 +2780,7 @@ function startHost(S){
     let h = "";
     if(pair) h += `<div><b>Brain-twins</b>${esc(players[pair[0]].name)} &amp; ${esc(players[pair[1]].name)} agreed on ${ps} of ${QUESTIONS.length}</div>`;
     if(split) h += `<div><b>Most divisive</b>“${esc(split[0].q)}” split the room ${split[1]}–${split[2]}</div>`;
-    h += `<div><b>How it sorted you</b>Sort-o-Tron tried every possible split and kept the one where team-mates agree most. The team that leaned towards Spot became the Byte Hounds.</div>`;
+    h += `<div><b>How it sorted you</b>Sort-o-Tron tried every possible split and kept the one where team-mates agree most. The team that leaned towards the robot dog became the Byte Hounds.</div>`;
     return h;
   }
   function renderFinal(){
