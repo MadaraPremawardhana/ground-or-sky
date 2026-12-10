@@ -113,9 +113,8 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
       <p class="count"><span id="hCount">0</span> players in · <span class="mute" style="font-weight:400">waiting for everyone…</span></p>
       <div class="chips" id="hChips"></div>
       <div class="vrow" id="vRow">
-        <label for="vSel">Narrator voice</label>
-        <select id="vSel"></select>
-        <button class="ghost" id="vTest">Test voice</button>
+        <span>Narrator: Fable</span>
+        <button class="ghost" id="vTest">Test sound</button>
       </div>
     </div>
   </div>
@@ -2675,51 +2674,68 @@ $("joinCode").addEventListener("keydown", e => { if(e.key==="Enter") $("joinGo")
 $("hostGo").onclick = () => startHost({room:rid(4), b:0, phase:"lobby", qi:-1, teams:null, base:""});
 $("hostResume").onclick = () => startHost(saved);
 
-/* ======================= NARRATOR (big screen only) ======================= */
-/* pick a random line, never repeating one until the whole list has been used */
+/* ======================= NARRATOR (big screen only) =======================
+   Every line is pre-recorded (audio/<id>.mp3, voice "Fable"). If a clip can't load, the browser's
+   own speech reads the same words instead, so the game never goes silent. */
+const CLIP_TEXT = {"welcome_1":"Welcome!","welcome_2":"Hello there! Come on in!","welcome_3":"Another one! Brilliant!","welcome_4":"Ooh, someone new! Hello!","welcome_5":"Welcome aboard!","welcome_6":"Hey! Glad you could make it!","welcome_7":"Lovely! Make yourself at home.","welcome_8":"Hi! Grab a seat!","welcome_9":"Oh, hello!","welcome_10":"Yes! More players!","hello":"Hello everyone! I'm Sort-o-Tron three thousand... and I'll be your host today!","q1":"Right! Let's begin! Question one! Tabs... or spaces?","q2":"Question two! Ooh, this one splits families. Cereal first... or milk first?","q3":"Right! Question three! Your code works perfectly, first time. Do you ship it, because you're clearly a genius? Or do you panic... because something is very, very wrong?","q4":"Question four! Which would you rather have... forever? Unlimited storage? Or unlimited internet speed?","q5":"Question five! Brace yourselves. Would you rather fight one giant bug, that crashes everything? Or a hundred tiny bugs... that each do something weird?","q6":"Question six! For a whole week, you can only text in... emojis? Or binary?","q7":"Question seven! Your brand new password is... a long, random word you'll never remember? Or your pet's name, plus one, two, three?","q8":"Question eight! If your life were a video game, would you play... story mode, and follow the quests? Or sandbox mode, and build whatever you want?","q9":"Question nine! Pick one superpower! Talk to animals? Or control computers... with your mind?","q10":"And now... the final question! This one decides your team name! Pick your ride to school. A robot dog, that carries your bag? Or strap on some wings... and fly?","warn_1":"Ooh! Five seconds left!","warn_2":"Oh oh! You're about to run out of time!","warn_3":"Quick, quick, quick! Five seconds!","warn_4":"Hurry up! The clock's ticking!","warn_5":"Come on! Five seconds to go!","warn_6":"Ooh, it's getting tense! Five seconds!","up_1":"And... time's up!","up_2":"That's time! Phones down!","up_3":"Time's up, everyone!","up_4":"Aaand... that's it! Time!","up_5":"Stop! Time's up!","all_1":"Everyone's in! Impressive!","all_2":"Ooh, that was quick! Everyone's answered!","all_3":"Full house! Everyone's locked in!","all_4":"Wow! Everyone's answered already!","tie_1":"A perfect split! Chaos!","tie_2":"Exactly half and half! Fascinating!","tie_3":"It's a dead heat! This room is divided!","same_1":"Total agreement! Very suspicious!","same_2":"Everyone picked the same answer! Are you all the same person?","most_1_a":"Most of you went for... tabs!","most_1_b":"And... spaces takes it!","most_2_a":"And... cereal first takes it!","most_2_b":"The room has spoken! Milk first wins!","most_3_a":"The room has spoken! Shipping it wins!","most_3_b":"Most of you went for... panicking!","most_4_a":"Most of you went for... unlimited storage!","most_4_b":"And... unlimited speed takes it!","most_5_a":"And... the giant bug takes it!","most_5_b":"The room has spoken! The hundred tiny bugs wins!","most_6_a":"The room has spoken! Emojis wins!","most_6_b":"Most of you went for... binary!","most_7_a":"Most of you went for... the random password!","most_7_b":"And... your pet's name takes it!","most_8_a":"And... story mode takes it!","most_8_b":"The room has spoken! Sandbox mode wins!","most_9_a":"The room has spoken! Talking to animals wins!","most_9_b":"Most of you went for... mind control!","most_10_a":"Most of you went for... the robot dog!","most_10_b":"And... the wings takes it!","calc":"Hmm... let me think. Comparing every single answer... testing every possible split... and... done!","teams":"Sorting complete! Meet the Byte Hounds! And the Cloud Gliders!","twins_7":"And our brain-twins, right there on screen... agreed on seven out of ten! Spooky!","twins_8":"And our brain-twins, right there on screen... agreed on eight out of ten! Spooky!","twins_9":"And our brain-twins, right there on screen... agreed on nine out of ten! Spooky!","twins_10":"And our brain-twins, right there on screen... agreed on every single question! Spooky!","pair_1":"And today's closest match... agreed on one out of ten. What a wonderfully varied bunch you are!","pair_2":"And today's closest match... agreed on two out of ten. What a wonderfully varied bunch you are!","pair_3":"And today's closest match... agreed on three out of ten. What a wonderfully varied bunch you are!","pair_4":"And today's closest match... agreed on four out of ten. What a wonderfully varied bunch you are!","pair_5":"And today's closest match... agreed on five out of ten. What a wonderfully varied bunch you are!","pair_6":"And today's closest match... agreed on six out of ten. What a wonderfully varied bunch you are!"};
+const AUDIO_DIR = "audio/";
 const bags = new Map();
-const pick = arr => { let bag = bags.get(arr);
-  if(!bag || !bag.length){ bag = arr.map((_,i)=>i).sort(()=>Math.random()-.5); bags.set(arr, bag); }
-  return arr[bag.pop()]; };
-const NUM = ["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
-const LINES = {
-  welcome: ["Welcome, {n}!", "Hello, {n}!", "{n} has entered the arena!", "Beep boop. Hello, {n}!", "{n} is in. Excellent.", "Greetings, {n}!", "Ah, {n}. I've been expecting you."],
-  first: ["Let's begin! Question one."],
-  intro: ["Question {k}. Choose wisely, humans.", "Question {k}. My circuits are tingling.", "Question {k}. No pressure.", "Question {k}. This one splits families.", "Question {k}. Think carefully.", "Next up, question {k}.", "Question {k}. Brace yourselves.", "Question {k}. I'm watching you."],
-  last: ["Final question! And this one decides your team name."],
-  or: ["Or", "Or", "Or maybe", "Or perhaps"],
-  warn: ["Oh oh! You're about to run out of time!", "Tick tock! Five seconds, humans!", "Hurry up! My processors are getting bored.", "Five seconds! Panic responsibly.", "Warning! Decision deadline approaching!", "Quick! Even my Wi-Fi is faster than this.", "Five, four, three... no pressure!"],
-  up: ["Time's up!", "Beep boop. Time's up!", "And... time! Phones down.", "Ding ding ding! Time's up!", "That's time, humans!"],
-  all: ["Everyone's locked in. Impressive!", "All answers received. You humans are fast!", "Full house! Everyone has answered.", "Wow, everyone's in already!"],
-  tie: ["A perfect split! Chaos!", "Exactly half and half. Fascinating.", "A dead heat! This room is divided."],
-  same: ["Total agreement! Suspicious.", "Everyone chose the same answer! Are you all one person?"],
-  most: ["Most of you went for {w}.", "{w} wins this round.", "The room has spoken: {w}."],
-  calc: ["Hmm. Let me think. Comparing every answer. Testing every possible split. Calculating... Done!"],
-  teams: ["Sorting complete! Meet the Byte Hounds, and the Cloud Gliders!"],
-  twins: ["Our brain-twins are {a} and {b}, who agreed on {k} out of ten. Spooky!", "{a} and {b} agreed on {k} out of ten. Are you sure you're not the same person?"],
-  pair: ["The closest match today: {a} and {b}, with {k} out of ten. What a varied bunch you are!"]
-};
-const fill = (t, o) => t.replace(/\{(\w)\}/g, (_, k) => o[k] ?? "");
-const say_clean = t => t.replace(/[.:!]\s*\?/g, "?").replace(/\p{Extended_Pictographic}|\uFE0F|\u20E3/gu, "").replace(/\+/g, " plus ").replace(/…/g, "...").replace(/\s+/g, " ").trim();
+/* pick one of prefix_1..prefix_n, never repeating until all have been used */
+const pickId = (prefix, n) => { let bag = bags.get(prefix);
+  if(!bag || !bag.length){ bag = Array.from({length:n}, (_,i)=>i+1).sort(()=>Math.random()-.5); bags.set(prefix, bag); }
+  return `${prefix}_${bag.pop()}`; };
 const narrator = (() => {
-  const ok = "speechSynthesis" in window;
   let on = store.get("gs-voice-on"); if(on === null) on = true;
-  let chosen = store.get("gs-voice-name");
-  let actx = null;
-  const voices = () => ok ? speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)) : [];
-  const best = () => { const vs = voices();
-    return vs.find(v => v.name === chosen) || vs.find(v => /natural/i.test(v.name) && /en-GB/i.test(v.lang)) || vs.find(v => /google uk english/i.test(v.name))
-        || vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /natural/i.test(v.name)) || vs[0]; };
-  function say(text, opt = {}){
-    const done = (() => { let d = false; return () => { if(!d){ d = true; opt.onend && opt.onend(); } }; })();
-    if(!ok || !on){ done(); return; }
-    if(opt.interrupt) speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(say_clean(text)), v = best();
+  let actx = null, cur = null, queue = [], gen = 0;
+  /* ONE shared player (browsers cap how many media players a page may hold);
+     every clip is fetched once up front so switching tracks is instant from the cache */
+  const player = new Audio(); player.preload = "auto";
+  function preload(){ Object.keys(CLIP_TEXT).forEach(id => { try{ fetch(AUDIO_DIR + id + ".mp3", {cache:"force-cache"}).catch(()=>{}); }catch(e){} }); }
+  function speakFallback(id, done){
+    const t = CLIP_TEXT[id]; if(!t || !("speechSynthesis" in window)){ done(); return; }
+    const u = new SpeechSynthesisUtterance(t);
+    const v = speechSynthesis.getVoices().find(v => /natural/i.test(v.name) && /en-GB/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /en-GB/i.test(v.lang));
     if(v){ u.voice = v; u.lang = v.lang; }
-    u.rate = 1.04; u.pitch = 1.05;
-    u.onend = done; u.onerror = done;
-    speechSynthesis.speak(u);
-    if(opt.onend) setTimeout(done, 2500 + text.length * 85);   // safety net if the browser never fires onend
+    u.onend = done; u.onerror = done; speechSynthesis.speak(u);
+    setTimeout(done, 2500 + t.length * 85);
+  }
+  function playOne(id, done){
+    let fin = false, fellBack = false;
+    const a = player; cur = a;
+    const finish = () => { if(fin) return; fin = true; a.onended = a.onerror = null; done(); };
+    const fallback = () => { if(fin || fellBack) return; fellBack = true; a.onended = a.onerror = null; speakFallback(id, finish); };
+    a.onended = finish;
+    a.onerror = fallback;
+    a.src = AUDIO_DIR + id + ".mp3";
+    const pr = a.play();
+    if(pr && pr.catch) pr.catch(e => { if(e && e.name === "AbortError") return; fallback(); });
+    setTimeout(finish, 20000);                              // never hang the game on one clip
+  }
+  function runQueue(){
+    if(cur || !queue.length) return;
+    const {ids, onend, g} = queue.shift();
+    let i = 0;
+    const next = () => {
+      if(g !== gen) return;
+      if(i >= ids.length){ cur = null; onend && onend(); runQueue(); return; }
+      playOne(ids[i++], next);
+    };
+    next();
+  }
+  /* play one id or a list of ids in a row.
+     opt.interrupt: stop whatever is playing first; opt.skipIfBusy: drop it if something is playing */
+  function play(ids, opt = {}){
+    ids = [].concat(ids).filter(Boolean);
+    if(!on || !ids.length){ opt.onend && opt.onend(); return; }
+    if(opt.skipIfBusy && (cur || queue.length)) return;
+    if(opt.interrupt) stop();
+    queue.push({ids, onend: opt.onend, g: gen});
+    runQueue();
+  }
+  function stop(){
+    gen++; queue = [];
+    if(cur){ try{ cur.pause(); }catch(e){} cur = null; }
+    if("speechSynthesis" in window) speechSynthesis.cancel();
   }
   function tone(f = 880, d = .09, vol = .12, type = "square", at = 0){
     if(!on) return;
@@ -2733,23 +2749,17 @@ const narrator = (() => {
     }catch(e){}
   }
   const sfx = {
-    blip: () => tone(1320, .06, .05, "sine"),
-    tick: last => tone(last ? 1175 : 880, .1, .1, "square"),
-    up: () => { tone(784, .14, .14, "triangle"); tone(587, .14, .14, "triangle", .15); tone(392, .3, .14, "triangle", .3); },
-    start: () => { tone(523, .1, .1, "triangle"); tone(659, .1, .1, "triangle", .1); tone(784, .18, .1, "triangle", .2); },
-    reveal: () => [523,659,784,1047].forEach((f,i) => tone(f, .22, .12, "triangle", i*.12))
+    blip: () => tone(1320, .06, .04, "sine"),
+    tick: last => tone(last ? 1175 : 880, .1, .07, "square"),
+    up: () => { tone(784, .14, .1, "triangle"); tone(587, .14, .1, "triangle", .15); tone(392, .3, .1, "triangle", .3); },
+    start: () => { tone(523, .1, .08, "triangle"); tone(659, .1, .08, "triangle", .1); tone(784, .18, .08, "triangle", .2); },
+    reveal: () => [523,659,784,1047].forEach((f,i) => tone(f, .22, .1, "triangle", i*.12))
   };
-  function fillVoices(sel){
-    if(!ok){ sel.innerHTML = '<option>Speech not supported in this browser</option>'; sel.disabled = true; return; }
-    const vs = voices(), b = best();
-    sel.innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.name)}"${b && v.name===b.name ? " selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("") : '<option>Default voice</option>';
-  }
   return {
-    ok, get on(){ return on; },
-    toggle(){ on = !on; store.set("gs-voice-on", on); if(!on && ok) speechSynthesis.cancel(); return on; },
-    choose(name){ chosen = name; store.set("gs-voice-name", name); },
-    stop(){ if(ok) speechSynthesis.cancel(); },
-    say, sfx, fillVoices
+    get on(){ return on; },
+    get busy(){ return !!cur; },
+    toggle(){ on = !on; store.set("gs-voice-on", on); if(!on) stop(); return on; },
+    play, stop, sfx, preload
   };
 })();
 
@@ -2765,11 +2775,9 @@ function startHost(S){
   const soundBtn = $("hSound");
   const paintSound = () => { soundBtn.textContent = narrator.on ? "🔊 Voice on" : "🔇 Voice off"; soundBtn.setAttribute("aria-pressed", narrator.on); };
   paintSound();
-  soundBtn.onclick = () => { narrator.toggle(); paintSound(); if(narrator.on) narrator.say("Voice on. Hello humans!", {interrupt:true}); };
-  narrator.fillVoices($("vSel"));
-  if(narrator.ok) speechSynthesis.addEventListener("voiceschanged", () => narrator.fillVoices($("vSel")));
-  $("vSel").onchange = e => { narrator.choose(e.target.value); narrator.say("Hello! I'm Sort-o-Tron 3000.", {interrupt:true}); };
-  $("vTest").onclick = () => { if(!narrator.on){ narrator.toggle(); paintSound(); } narrator.sfx.start(); narrator.say("Hello humans! I'm Sort-o-Tron 3000, and I'll be your host today.", {interrupt:true}); };
+  soundBtn.onclick = () => { narrator.toggle(); paintSound(); if(narrator.on) narrator.play("hello", {interrupt:true}); };
+  narrator.preload();
+  $("vTest").onclick = () => { if(!narrator.on){ narrator.toggle(); paintSound(); } narrator.sfx.start(); narrator.play("hello", {interrupt:true}); };
   const save = () => store.set("gs-host", S);
   const pubAll = (topic, obj) => clients.forEach(c => c && c.connected && pub(c, topic, obj));
   const pushState = () => { save(); pubAll(T+"state", {phase:S.phase, qi:S.qi, n:QUESTIONS.length, teams:S.teams, twins:S.phase==="final"?S.twins:null, kicked:S.kicked||[], q: S.qi>=0 && S.qi<QUESTIONS.length ? qPayload(S.qi) : null}); };
@@ -2783,7 +2791,7 @@ function startHost(S){
     if(!name) return;
     const isNew = !players[pid];
     players[pid] = {name, ans: (d.ans && typeof d.ans==="object") ? d.ans : {}, t: players[pid]?.t || Date.now()};
-    if(isNew && S.phase==="lobby" && Date.now()-hostBorn > 4000) narrator.say(fill(pick(LINES.welcome), {n:name}));
+    if(isNew && S.phase==="lobby" && Date.now()-hostBorn > 4000) narrator.play(pickId("welcome", 10), {skipIfBusy:true});
     render();
   };
   clients = URLS.map((u, idx) => {
@@ -2846,7 +2854,7 @@ function startHost(S){
     $("qAnswered").textContent = `${na+nb} of ${L.length} answered`;
     if(na+nb > lastCount) narrator.sfx.blip();
     lastCount = na+nb;
-    if(timerStart && !allSaid && !upSaid && L.length > 1 && na+nb === L.length){ allSaid = true; narrator.say(pick(LINES.all)); }
+    if(timerStart && !allSaid && !upSaid && L.length > 1 && na+nb === L.length){ allSaid = true; narrator.play(pickId("all", 4)); }
     drawSpectrum(L);
   }
   const pos = {};   // pid -> [x, y]; y in 0..1, x in 0..aspect
@@ -2961,29 +2969,27 @@ function startHost(S){
     $("qHint").innerHTML = left===0 ? "Time's up · press <b>Next</b>" : `${secs}s · press <b>Next</b> or →`;
     const everyone = allAnswered();
     if(secs <= 5 && secs > 0 && !everyone){
-      if(!warned){ warned = true; narrator.say(pick(LINES.warn)); }
+      if(!warned){ warned = true; narrator.play(pickId("warn", 6)); }
       if(secs !== lastTick){ lastTick = secs; narrator.sfx.tick(secs === 1); }
     }
-    if(left === 0 && !upSaid){ upSaid = true; narrator.sfx.up(); narrator.say(pick(LINES.up) + " " + resultLine()); }
+    if(left === 0 && !upSaid){ upSaid = true; narrator.sfx.up(); narrator.play([pickId("up", 5), resultClip()], {interrupt:true}); }
     if(left>0) raf = requestAnimationFrame(tickTimer);
   }
   function allAnswered(){ const L = list(); return L.length > 0 && L.every(([,p]) => p.ans[S.qi] !== undefined); }
-  function resultLine(){
-    const q = QUESTIONS[S.qi]; let na=0, nb=0;
+  function resultClip(){
+    let na=0, nb=0;
     list().forEach(([,p]) => { const c = p.ans[S.qi]; if(c==="a") na++; else if(c==="b") nb++; });
-    if(na+nb < 2) return "";
-    if(na===nb) return pick(LINES.tie);
-    if(!na || !nb) return pick(LINES.same);
-    return fill(pick(LINES.most), {w: (na>nb ? q.a : q.b).t});
+    if(na+nb < 2) return null;
+    if(na===nb) return pickId("tie", 3);
+    if(!na || !nb) return pickId("same", 2);
+    return `most_${S.qi+1}_${na>nb ? "a" : "b"}`;
   }
   function readQuestion(){
     const q = QUESTIONS[S.qi], token = ++qToken;
     timerStart = 0; warned = false; upSaid = false; allSaid = false; lastTick = -1; lastCount = 0;
     tickTimer();
-    const lead = S.qi===0 ? LINES.first[0] : S.qi===QUESTIONS.length-1 ? LINES.last[0] : fill(pick(LINES.intro), {k: NUM[S.qi+1] || S.qi+1});
-    const text = `${lead} ... ${q.q} ... ${q.a.t}? ... ${pick(LINES.or)} ... ${q.b.t}?`;
     if(S.qi===0) narrator.sfx.start();
-    narrator.say(text, {interrupt:true, onend: () => { if(token===qToken && S.phase==="q"){ timerStart = Date.now(); tickTimer(); } }});
+    narrator.play(`q${S.qi+1}`, {interrupt:true, onend: () => { if(token===qToken && S.phase==="q"){ timerStart = Date.now(); tickTimer(); } }});
   }
 
   function enter(){
@@ -3008,7 +3014,7 @@ function startHost(S){
       show($("hQ"), true); $("qText").textContent = "Sort-o-Tron 3000 is sorting you…";
       $("qFact").textContent = "Comparing every answer and testing every possible split…";
       drawSpectrum(list(), S.teams);
-      narrator.say(LINES.calc[0], {interrupt:true});
+      narrator.play("calc", {interrupt:true});
       setTimeout(()=>{ S.phase="final"; pushState(); enter(); announceTeams(); }, 4200);
     }
     render();
@@ -3021,11 +3027,9 @@ function startHost(S){
   };
   function announceTeams(){
     narrator.sfx.reveal();
-    let line = LINES.teams[0];
-    const ids = list().map(([pid])=>pid); let pair=null, ps=-1;
-    for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ const k=agree(players[ids[i]],players[ids[j]]); if(k>ps){ ps=k; pair=[ids[i],ids[j]]; } }
-    if(pair && ps>0) line += " ... " + fill(pick(ps >= 7 ? LINES.twins : LINES.pair), {a:players[pair[0]].name, b:players[pair[1]].name, k:NUM[ps] || ps});
-    narrator.say(line);
+    const ids = list().map(([pid])=>pid); let ps=-1;
+    for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++) ps = Math.max(ps, agree(players[ids[i]],players[ids[j]]));
+    narrator.play(["teams", ps >= 7 ? `twins_${ps}` : ps >= 1 ? `pair_${ps}` : null]);
   }
   $("hBack").onclick = () => { if(S.qi>0){ S.qi--; } else { S.phase="lobby"; S.qi=-1; } pushState(); enter(); };
   document.addEventListener("keydown", e => { if((e.key==="ArrowRight"||e.key==="PageDown") && !$("hNext").classList.contains("hide") && !$("hNext").disabled && document.activeElement.tagName!=="INPUT") $("hNext").click(); });
