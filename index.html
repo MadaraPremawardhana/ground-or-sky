@@ -60,8 +60,6 @@ input,select{background:var(--panel);border:2px solid var(--line);border-radius:
     <div class="card">
       <h2>Host on the big screen</h2>
       <p>Creates a game, shows the QR code and live results.</p>
-      <label class="mute" style="font-size:13px">Connection server
-        <select id="brokerSel"></select></label>
       <button id="hostGo">Start a new game</button>
       <button id="hostResume" class="ghost hide">Resume game</button>
       <div id="testOut" class="mute" style="font-size:13px"></div>
@@ -2565,9 +2563,9 @@ const QUESTIONS = [
 const TIMER_S = 20;
 const TEAM_Q = QUESTIONS.findIndex(q=>q.team);   // option "a" of this question = Spot
 const BROKERS = [
-  {n:"HiveMQ (default)", u:"wss://broker.hivemq.com:8884/mqtt"},
-  {n:"EMQX (backup)", u:"wss://broker.emqx.io:8084/mqtt"},
-  {n:"Mosquitto (backup 2)", u:"wss://test.mosquitto.org:8081"}
+  {n:"EMQX", u:"wss://broker.emqx.io:8084/mqtt"},
+  {n:"HiveMQ", u:"wss://broker.hivemq.com:8884/mqtt"},
+  {n:"Mosquitto", u:"wss://test.mosquitto.org:8081"}
 ];
 const NS = "soc-icebreaker-v1/";
 
@@ -2586,19 +2584,40 @@ const tabStore = {
 };
 const rid = n => { const c="ABCDEFGHJKLMNPQRSTUVWXYZ"; let s=""; for(let i=0;i<n;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; };
 const params = new URLSearchParams(location.search);
-const brokerUrl = idx => params.get("broker") || (BROKERS[idx] || BROKERS[0]).u;
+/* free public servers go down now and then, so the big screen uses ALL of them at once
+   and each phone tries them in turn until one answers (?broker=url1,url2 overrides the list) */
+const URLS = params.get("broker") ? params.get("broker").split(",") : BROKERS.map(b=>b.u);
 const cleanName = s => s.replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,18);
 function setStatus(on, txt){ const s=$("status"); s.classList.toggle("on", on); s.lastChild.textContent = txt; }
 
 function connect(url, onConnect){
   if(!window.mqtt){ setStatus(false,"library missing"); return null; }
-  setStatus(false,"connecting…");
-  const c = mqtt.connect(url, {clientId:"gs_"+rid(10), clean:true, keepalive:30, reconnectPeriod:2000, connectTimeout:8000});
-  c.on("connect", () => { setStatus(true,"live"); onConnect && onConnect(); });
-  c.on("reconnect", () => setStatus(false,"reconnecting…"));
-  c.on("offline", () => setStatus(false,"offline"));
-  c.on("error", () => setStatus(false,"connection problem"));
+  const c = mqtt.connect(url, {clientId:"gs_"+rid(10), clean:true, keepalive:30, reconnectPeriod:3000, connectTimeout:5000});
+  c.on("connect", () => onConnect && onConnect(c));
+  c.on("error", () => {});
   return c;
+}
+/* phone side: stay on one server, move to the next if it can't connect (or drops for 12 s) */
+function connectAny(start, onConnect, onMessage){
+  const net = {c:null}; let i = start, timer = 0;
+  const arm = ms => { clearTimeout(timer); timer = setTimeout(() => { if(!net.c || !net.c.connected){ setStatus(false,"trying another server…"); next(); } }, ms); };
+  function next(){
+    if(net.c){ try{ net.c.removeAllListeners("message"); net.c.end(true); }catch(e){} }
+    const url = URLS[((i % URLS.length) + URLS.length) % URLS.length]; i++;
+    setStatus(false,"connecting…");
+    const c = connect(url, cc => { if(cc!==net.c) return; clearTimeout(timer); setStatus(true,"live"); onConnect(cc); });
+    net.c = c;
+    if(!c) return;
+    let ok = false, moved = false;
+    c.on("connect", () => { ok = true; });
+    c.on("message", onMessage);
+    // a server that refuses or times out before ever connecting: move on almost at once
+    c.on("close", () => { if(c===net.c && !ok && !moved){ moved = true; clearTimeout(timer); setTimeout(() => { if(c===net.c) next(); }, 600); } });
+    c.on("offline", () => { if(c!==net.c || !ok) return; setStatus(false,"reconnecting…"); arm(12000); });
+    arm(8000);
+  }
+  next();
+  return net;
 }
 const pub = (c, topic, obj, retain=true) => c && c.publish(topic, obj===null ? "" : JSON.stringify(obj), {qos:1, retain});
 const parse = buf => { const s = buf.toString(); if(!s) return null; try{ return JSON.parse(s); }catch(e){ return null; } };
@@ -2632,12 +2651,11 @@ function bestSplit(ids, P){
 }
 
 /* ---------- landing ---------- */
-$("brokerSel").innerHTML = BROKERS.map((b,i)=>`<option value="${i}">${b.n}</option>`).join("");
 const saved = store.get("gs-host");
-if(saved && saved.room){ const r=$("hostResume"); show(r,true); r.textContent = "Resume game " + saved.room; $("brokerSel").value = saved.b||0; }
-$("joinGo").onclick = () => { const c=$("joinCode").value.toUpperCase().replace(/[^A-Z]/g,""); if(c.length===4) location.search = "?room="+c+"&b="+($("brokerSel").value||0); };
+if(saved && saved.room){ const r=$("hostResume"); show(r,true); r.textContent = "Resume game " + saved.room; }
+$("joinGo").onclick = () => { const c=$("joinCode").value.toUpperCase().replace(/[^A-Z]/g,""); if(c.length===4) location.search = "?room="+c; };
 $("joinCode").addEventListener("keydown", e => { if(e.key==="Enter") $("joinGo").click(); });
-$("hostGo").onclick = () => startHost({room:rid(4), b:+$("brokerSel").value, phase:"lobby", qi:-1, teams:null, base:""});
+$("hostGo").onclick = () => startHost({room:rid(4), b:0, phase:"lobby", qi:-1, teams:null, base:""});
 $("hostResume").onclick = () => startHost(saved);
 
 /* ======================= HOST ======================= */
@@ -2645,13 +2663,13 @@ function startHost(S){
   show($("landing"),false); show($("host"),true);
   const players = {};               // pid -> {name, ans, t}
   const T = NS + S.room + "/";
-  let client, timerStart = 0, raf = 0;
+  let timerStart = 0, raf = 0, clients = [];
   const save = () => store.set("gs-host", S);
-  const pushState = () => { save(); pub(client, T+"state", {phase:S.phase, qi:S.qi, n:QUESTIONS.length, teams:S.teams, twins:S.phase==="final"?S.twins:null, kicked:S.kicked||[], q: S.qi>=0 && S.qi<QUESTIONS.length ? qPayload(S.qi) : null}); };
+  const pubAll = (topic, obj) => clients.forEach(c => c && c.connected && pub(c, topic, obj));
+  const pushState = () => { save(); pubAll(T+"state", {phase:S.phase, qi:S.qi, n:QUESTIONS.length, teams:S.teams, twins:S.phase==="final"?S.twins:null, kicked:S.kicked||[], q: S.qi>=0 && S.qi<QUESTIONS.length ? qPayload(S.qi) : null}); };
   const qPayload = i => ({q:QUESTIONS[i].q, a:{ic:QUESTIONS[i].a.ic,t:QUESTIONS[i].a.t}, b:{ic:QUESTIONS[i].b.ic,t:QUESTIONS[i].b.t}});
 
-  client = connect(brokerUrl(S.b), () => { client.subscribe(T+"p/+", {qos:1}); pushState(); });
-  if(client) client.on("message", (topic, msg) => {
+  const onMsg = (topic, msg) => {
     const pid = topic.split("/").pop(), d = parse(msg);
     if(!d){ delete players[pid]; render(); return; }
     if((S.kicked||[]).includes(pid)) return;
@@ -2659,7 +2677,19 @@ function startHost(S){
     if(!name) return;
     players[pid] = {name, ans: (d.ans && typeof d.ans==="object") ? d.ans : {}, t: players[pid]?.t || Date.now()};
     render();
+  };
+  clients = URLS.map((u, idx) => {
+    const c = connect(u, c => {
+      c.subscribe(T+"p/+", {qos:1}); pushState();
+      // point the QR code at a server that actually works
+      if(!S.okB || !clients[S.b] || !clients[S.b].connected){ S.b = idx; S.okB = true; save(); if(S.phase==="lobby") drawQR(); }
+    });
+    if(c) c.on("message", onMsg);
+    return c;
   });
+  const netStatus = () => { const n = clients.filter(c => c && c.connected).length;
+    setStatus(n>0, n ? `live · ${n} of ${URLS.length} servers` : "connecting to servers…"); };
+  netStatus(); setInterval(netStatus, 2000);
 
   /* join link + QR */
   function joinUrl(){
@@ -2694,7 +2724,7 @@ function startHost(S){
   $("hChips").addEventListener("click", e => {
     const k = e.target.dataset && e.target.dataset.k; if(!k) return;
     S.kicked = [...(S.kicked||[]), k]; delete players[k];
-    pub(client, T+"p/"+k, null); pushState(); render();
+    pubAll(T+"p/"+k, null); pushState(); render();
   });
 
   function renderQ(L){
@@ -2804,8 +2834,8 @@ function startHost(S){
   $("hClear").onclick = () => {
     const b = $("hClear");
     if(b.dataset.arm!=="1"){ b.dataset.arm="1"; b.textContent="Click again to wipe all names"; setTimeout(()=>{b.dataset.arm="";b.textContent="End & clear data";},4000); return; }
-    Object.keys(players).forEach(k => pub(client, T+"p/"+k, null));
-    pub(client, T+"state", {phase:"ended"});
+    Object.keys(players).forEach(k => pubAll(T+"p/"+k, null));
+    pubAll(T+"state", {phase:"ended"});
     store.del("gs-host");
     setTimeout(()=>{ location.href = location.pathname; }, 800);
   };
@@ -2863,8 +2893,13 @@ function startPlayer(room, b){
   const T = NS + room + "/", KEY = "gs-p-" + room;
   const me = tabStore.get(KEY) || {pid: rid(8).toLowerCase(), name:"", ans:{}};
   let st = null, joined = !!me.name;
-  const client = connect(brokerUrl(b), () => { client.subscribe(T+"state", {qos:1}); if(joined) sendMe(); });
-  const sendMe = () => { tabStore.set(KEY, me); pub(client, T+"p/"+me.pid, {name:me.name, ans:me.ans}); };
+  const onState = (t, msg) => {
+    st = parse(msg);
+    if(st && (st.kicked||[]).includes(me.pid) && joined){ joined=false; me.name=""; me.ans={}; tabStore.set(KEY, me); me.pid = rid(8).toLowerCase(); }
+    view();
+  };
+  const sendMe = () => { tabStore.set(KEY, me); if(net.c && net.c.connected) pub(net.c, T+"p/"+me.pid, {name:me.name, ans:me.ans}); };
+  const net = connectAny(b, c => { c.subscribe(T+"state", {qos:1}); if(joined) sendMe(); }, onState);
 
   $("nameIn").value = me.name || "";
   $("nameGo").onclick = () => {
@@ -2879,11 +2914,6 @@ function startPlayer(room, b){
     if(navigator.vibrate) try{ navigator.vibrate(30); }catch(e){}
   };
 
-  if(client) client.on("message", (t, msg) => {
-    st = parse(msg);
-    if(st && (st.kicked||[]).includes(me.pid) && joined){ joined=false; me.name=""; me.ans={}; tabStore.set(KEY, me); me.pid = rid(8).toLowerCase(); }
-    view();
-  });
 
   function view(){
     const ph = !joined ? "name" : !st ? "wait" : st.phase;
