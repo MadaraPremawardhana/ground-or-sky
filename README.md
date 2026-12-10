@@ -8,7 +8,7 @@ A live robotics & AI icebreaker for School of Computing visits. Students join on
 3. Press **Next** (or →) through the questions. After the last one, the teams are revealed. Click a name to move it to the other team.
 4. Click **End & clear data** when finished.
 
-Test on the venue Wi-Fi beforehand. The big screen connects to three free public servers at once (EMQX, HiveMQ, Mosquitto) and shows how many are up; the QR code points phones at one that works, and phones switch to another server by themselves if theirs fails. If none connect on the venue Wi-Fi, have students use mobile data.
+Test on the venue Wi-Fi beforehand. The big screen connects to four free public servers at once (shiftr.io on port 443, EMQX, HiveMQ, Mosquitto) and shows how many are up; the QR code points phones at one that works, and phones switch to another server by themselves if theirs fails. If none connect on the venue Wi-Fi, have students use mobile data.
 
 ## How the teams are made
 Each player's 10 answers are compared with everyone else's. Up to 20 players, Sort-o-Tron tries every possible equal split and keeps the one where team-mates disagree least (beyond 20 it uses a swap-based search). The team that leaned more towards the robot dog on the last question becomes the Byte Hounds. The reveal also shows each player's "brain-twin" (closest match) and the room's most divisive question.
