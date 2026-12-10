@@ -10,11 +10,6 @@ A live robotics & AI icebreaker for School of Computing visits. Students join on
 
 Test on the venue Wi-Fi beforehand. The big screen connects to four free public servers at once (shiftr.io on port 443, EMQX, HiveMQ, Mosquitto) and shows how many are up; the QR code points phones at one that works, and phones switch to another server by themselves if theirs fails. If none connect on the venue Wi-Fi, have students use mobile data.
 
-## Narrator voice
-The big screen has a recorded quiz-host voice ("Fable", made with the open-source Kokoro neural voice): 73 short clips in `audio/`. It welcomes players, reads each question and both answers (the 20-second timer starts when it finishes), warns and ticks in the last 5 seconds, comments on the result, and announces the teams and brain-twins. Use **Voice on/off** in the top bar and **Test sound** in the lobby. Phones stay silent. If a clip can't load, the browser's own voice reads the same line.
-
-To change what it says, edit `tools/narration_script.py` and re-record with Kokoro (`python3 narration_script.py audio/`), then copy the new line texts into `CLIP_TEXT` in `index.html`. If you change a question, re-record its `q<n>` and `most_<n>_a/b` clips.
-
 ## How the teams are made
 Each player's 10 answers are compared with everyone else's. Up to 20 players, Sort-o-Tron tries every possible equal split and keeps the one where team-mates disagree least (beyond 20 it uses a swap-based search). The team that leaned more towards the robot dog on the last question becomes the Byte Hounds. The reveal also shows each player's "brain-twin" (closest match) and the room's most divisive question.
 
