@@ -10,6 +10,9 @@ A live robotics & AI icebreaker for School of Computing visits. Students join on
 
 Test on the venue Wi-Fi beforehand. The big screen connects to four free public servers at once (shiftr.io on port 443, EMQX, HiveMQ, Mosquitto) and shows how many are up; the QR code points phones at one that works, and phones switch to another server by themselves if theirs fails. If none connect on the venue Wi-Fi, have students use mobile data.
 
+## Narrator voice
+The big screen has a robot host voice (the browser's built-in speech, no audio files). It welcomes players by name, reads each question and both answers, starts the 20-second timer when it finishes reading, beeps and warns in the last 5 seconds, comments on the result, and announces the teams. Use **Voice on/off** in the top bar, and pick a voice with **Narrator voice** in the lobby (Edge's "Natural" voices sound best). Phones stay silent.
+
 ## How the teams are made
 Each player's 10 answers are compared with everyone else's. Up to 20 players, Sort-o-Tron tries every possible equal split and keeps the one where team-mates disagree least (beyond 20 it uses a swap-based search). The team that leaned more towards the robot dog on the last question becomes the Byte Hounds. The reveal also shows each player's "brain-twin" (closest match) and the room's most divisive question.
 
